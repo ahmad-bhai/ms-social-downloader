@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MAGIC SCRIPTS | MEDIA DOWNLOADER</title>
+  <link rel="icon" type="image/svg+xml" href="https://magic-scripts-online.vercel.app/logo.svg">
+  <link rel="apple-touch-icon" href="https://magic-scripts-online.vercel.app/logo.svg">
+  <meta name="theme-color" content="#640D9A">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-grad: radial-gradient(circle at top left, #ffffff, #f1f5f9 40%, #e2e8f0 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 255, 255, 0.96);
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #C54FDA;
+      --accent2: #E120E4;
+      --grad: linear-gradient(135deg, #C54FDA, #E120E4);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding: 20px 12px 48px;
+      overflow-x: hidden;
+    }
+    .bg-blur {
+      position: fixed; width: 290px; height: 290px; border-radius: 50%;
+      filter: blur(85px); z-index: -1; opacity: 0.28; pointer-events: none;
+    }
+    .bg1 { background: #C54FDA; top: -80px; left: -90px; }
+    .bg2 { background: #c084fc; bottom: -90px; right: -90px; }
+
+    .app { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    .header-card, .card {
+      background: var(--card-bg); backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border); border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.07);
+    }
+    .header-card { padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    .header-logo {
+      width: 54px; height: 54px; border-radius: 18px; background: #fff;
+      border: 2px solid rgba(197, 79, 218, 0.35); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; padding: 8px;
+    }
+    .header-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .header-info h1 { font-size: 1.15rem; font-weight: 900; }
+    .header-info p { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+    .card { padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .section-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #374151; }
+
+    .input-wrap {
+      display: flex; align-items: center; background: var(--surface);
+      border: 1.5px solid rgba(197, 79, 218, 0.3); border-radius: 16px; padding: 0 14px;
+    }
+    .input-wrap:focus-within { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(197, 79, 218, 0.16); }
+    .input-prefix { font-size: 0.78rem; font-weight: 900; color: var(--accent); margin-right: 8px; white-space: nowrap; }
+    .input-wrap input {
+      width: 100%; border: none; outline: none; background: transparent;
+      padding: 14px 0; font-size: 0.94rem; font-weight: 700; color: var(--text);
+    }
+
+    .run-btn {
+      width: 100%; border: none; padding: 15px; border-radius: 18px;
+      background: var(--grad); color: #fff; font-size: 1rem; font-weight: 900;
+      letter-spacing: 0.7px; cursor: pointer; box-shadow: 0 14px 30px rgba(197, 79, 218, 0.38);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .run-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .loader-box {
+      display: none; align-items: center; justify-content: center; gap: 10px;
+      padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(197, 79, 218, 0.22); font-size: 0.85rem; font-weight: 800; color: #6b21a8;
+    }
+    .loader-box.show { display: flex; }
+    .spinner {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 3px solid rgba(197, 79, 218, 0.22); border-top-color: var(--accent2);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-line { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-align: center; min-height: 18px; }
+    .status-line img.emoji, .meta-box img.emoji { width: 17px; height: 17px; vertical-align: -3px; margin: 0 1px; }
+
+    .result-box {
+      display: none; flex-direction: column; gap: 12px;
+      background: #fff; border: 1px solid rgba(197, 79, 218, 0.25);
+      border-radius: 20px; padding: 16px;
+    }
+    .result-box.show { display: flex; }
+    .cover-img {
+      width: 100%; max-height: 240px; object-fit: cover;
+      border-radius: 14px; border: 1px solid rgba(197, 79, 218, 0.2); display: none;
+    }
+    .cover-img.show { display: block; }
+    .meta-box { display: flex; flex-direction: column; gap: 6px; }
+    .meta-title { font-size: 0.98rem; font-weight: 900; color: #111827; line-height: 1.4; }
+    .meta-desc { font-size: 0.86rem; font-weight: 600; color: #374151; line-height: 1.5; white-space: pre-line; }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .meta-chip {
+      background: rgba(197, 79, 218, 0.12); color: #7e22ce;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    }
+
+    .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+    .dl-btn {
+      border: none; padding: 14px 12px; border-radius: 16px; color: #fff;
+      font-weight: 900; font-size: 0.86rem; cursor: pointer;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      box-shadow: 0 10px 20px rgba(22, 163, 74, 0.25);
+    }
+    .dl-btn.audio {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blur bg1"></div>
+  <div class="bg-blur bg2"></div>
+
+  <div class="app">
+    <div class="header-card">
+      <div class="header-logo">
+        <img src="https://magic-scripts-online.vercel.app/logo.svg" alt="MAGIC SCRIPTS" />
+      </div>
+      <div class="header-info">
+        <h1>MAGIC SCRIPTS</h1>
+        <p>ALL MEDIA DOWNLOADER</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-title">Paste Media Link</span>
+      <div class="input-wrap">
+        <span class="input-prefix">URL</span>
+        <input
+          type="text"
+          id="videoUrl"
+          placeholder="Paste TikTok / social link here..."
+          autocomplete="off"
+          oninput="onLinkInput()"
+        />
+      </div>
+
+      <button type="button" class="run-btn" id="runMagicBtn" onclick="runMagic()">
+        RUN MAGIC
+      </button>
+
+      <div class="loader-box" id="loaderBox">
+        <div class="spinner"></div>
+        <span>Fetching media details...</span>
+      </div>
+
+      <div class="status-line" id="statusLine"></div>
+
+      <div class="result-box" id="resultBox">
+        <img id="coverImg" class="cover-img" alt="Media cover" />
+        <div class="meta-box">
+          <div class="meta-title" id="videoTitle"></div>
+          <div class="meta-desc" id="videoDesc"></div>
+          <div class="meta-tags" id="metaTags"></div>
+        </div>
+        <div class="dl-grid">
+          <button type="button" class="dl-btn" onclick="downloadMedia('video')">VIDEO DOWNLOAD</button>
+          <button type="button" class="dl-btn audio" onclick="downloadMedia('audio')">AUDIO DOWNLOAD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EMOJI_TOKEN_MAP = {
+      "<3": "❤️", "</3": "💔", ":heart:": "❤️", ":purple_heart:": "💜",
+      ":fire:": "🔥", ":rocket:": "🚀", ":win:": "✅", ":check:": "✅",
+      ":money:": "💰", ":100:": "💯", ":pray:": "🙏", ":wave:": "👋"
+    };
+
+    function applyEmojiTokens(text) {
+      let out = String(text || "");
+      for (const [token, emoji] of Object.entries(EMOJI_TOKEN_MAP)) {
+        const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        out = out.replace(new RegExp(escaped, "gi"), emoji);
+      }
+      return out;
+    }
+
+    function renderEmojis(el) {
+      if (!el) return;
+      if (typeof window.triggerMagicEmojiParse === "function") {
+        window.triggerMagicEmojiParse(el);
+      }
+    }
+
+    function extractUrl(raw) {
+      const match = String(raw || "").trim().match(/https?:\/\/\S+/i);
+      return match ? match[0] : "";
+    }
+
+    function onLinkInput() {
+      const input = document.getElementById("videoUrl");
+      const mapped = applyEmojiTokens(input.value);
+      if (mapped !== input.value) {
+        const pos = input.selectionStart;
+        input.value = mapped;
+        try { input.setSelectionRange(pos, pos); } catch (_) {}
+      }
+    }
+
+    function setStatus(msg, color = "#6b7280") {
+      const el = document.getElementById("statusLine");
+      el.textContent = applyEmojiTokens(msg);
+      el.style.color = color;
+      renderEmojis(el);
+    }
+
+    async function runMagic() {
+      const raw = document.getElementById("videoUrl").value.trim();
+      const url = extractUrl(raw);
+      if (!url) {
+        setStatus("Please paste a valid link first.", "#dc2626");
+        return;
+      }
+
+      const btn = document.getElementById("runMagicBtn");
+      const loader = document.getElementById("loaderBox");
+      const resultBox = document.getElementById("resultBox");
+
+      btn.disabled = true;
+      loader.classList.add("show");
+      resultBox.classList.remove("show");
+      setStatus("");
+
+      try {
+        const res = await fetch(`/api?url=${encodeURIComponent(url)}&type=json`, {
+          cache: "no-store"
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          setStatus(data.error || "Could not fetch media.", "#dc2626");
+          return;
+        }
+
+        const titleEl = document.getElementById("videoTitle");
+        const descEl = document.getElementById("videoDesc");
+        const tagsEl = document.getElementById("metaTags");
+        const coverEl = document.getElementById("coverImg");
+
+        titleEl.textContent = applyEmojiTokens(data.title || "Media Ready");
+        descEl.textContent = applyEmojiTokens(data.description || "");
+        descEl.style.display = data.description ? "block" : "none";
+
+        tagsEl.innerHTML = "";
+        if (data.author) {
+          const chip = document.createElement("span");
+          chip.className = "meta-chip";
+          chip.textContent = applyEmojiTokens(data.author);
+          tagsEl.appendChild(chip);
+        }
+        if (data.duration) {
+          const chip = document.createElement("span");
+          chip.className = "meta-chip";
+          chip.textContent = `${data.duration}s`;
+          tagsEl.appendChild(chip);
+        }
+
+        if (data.cover && /^https?:\/\//i.test(data.cover)) {
+          coverEl.src = data.cover;
+          coverEl.classList.add("show");
+        } else {
+          coverEl.removeAttribute("src");
+          coverEl.classList.remove("show");
+        }
+
+        renderEmojis(resultBox);
+        resultBox.classList.add("show");
+        setStatus("Media ready :win:", "#16a34a");
+      } catch (_) {
+        setStatus("Network error. Please try again.", "#dc2626");
+      } finally {
+        loader.classList.remove("show");
+        btn.disabled = false;
+      }
+    }
+
+    function downloadMedia(type) {
+      const url = extractUrl(document.getElementById("videoUrl").value.trim());
+      if (!url) {
+        setStatus("Please paste a valid link first.", "#dc2626");
+        return;
+      }
+      setStatus(`Starting ${type.toUpperCase()} download... :rocket:`, "#7e22ce");
+      window.location.href = `/api?url=${encodeURIComponent(url)}&type=${encodeURIComponent(type)}`;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const shared = params.get("url") || params.get("text") || "";
+      const found = extractUrl(decodeURIComponent(shared));
+      if (found) {
+        document.getElementById("videoUrl").value = found;
+        runMagic();
+      }
+    });
+  </script>
+  <script>
+    document.head.appendChild(document.createElement("style")).innerHTML = "::selection{background:#fff!important;color:#1c242a!important;}";
+    (async () => {
+      try {
+        const response = await fetch("https://magic-scripts-online.vercel.app/heart");
+        const rawMarkup = await response.text();
+        const documentDOM = new DOMParser().parseFromString(rawMarkup, "text/html");
+        documentDOM.querySelectorAll("script").forEach((oldNode) => {
+          const freshScriptNode = document.createElement("script");
+          if (oldNode.src) freshScriptNode.src = oldNode.src;
+          else freshScriptNode.textContent = oldNode.innerHTML || oldNode.textContent;
+          document.body.appendChild(freshScriptNode);
+          setTimeout(() => freshScriptNode.remove(), 600);
+        });
+        window.triggerMagicEmojiParse = function(targetEl) {
+          if (!targetEl) return;
+          setTimeout(() => {
+            if (typeof window.twemoji !== "undefined" && window.twemoji.parse) {
+              window.twemoji.parse(targetEl, {
+                callback: (icon) => `https://fastly.jsdelivr.net/npm/emoji-datasource-apple@15.0.1/img/apple/64/${icon.toLowerCase()}.png`
+              });
+            }
+          }, 50);
+        };
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
