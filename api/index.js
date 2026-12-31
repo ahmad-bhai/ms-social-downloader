@@ -3,7 +3,7 @@ const UPSTREAM_API_BASE = (
 ).trim();
 
 const UPSTREAM_API_KEY = (
-  process.env.MS_SOCIAL_API_KEY || "ms_67be815b5432658dfb11a431d866b830e322e5dd"
+  process.env.MS_SOCIAL_API_KEY || "ms_acc7dcfec8e6b72eeccca073e7fffca693922979"
 ).trim();
 
 function extractUrl(raw) {
